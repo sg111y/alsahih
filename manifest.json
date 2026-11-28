@@ -1,6 +1,6 @@
 {
-  "name": "الجمع المسند — شجرة الأسانيد",
-  "short_name": "الأسانيد",
+  "name": "الجمع المسند بين الصحيحين",
+  "short_name": "الجمع المسند",
   "description": "استعراض أسانيد الأحاديث وسلاسلها المشتركة",
   "lang": "ar",
   "dir": "rtl",
@@ -8,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#faf7f0",
-  "theme_color": "#1f6b4f",
+  "theme_color": "#0b3b2c",
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
