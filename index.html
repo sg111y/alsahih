@@ -85,10 +85,16 @@ mark{background:#f0be5a;color:#1f2a24;border-radius:4px;padding:0 2px}.sn{font-s
 #tabs .bk.all{--bk:#a9791f}
 #tabs .bk.all .bkt{background:linear-gradient(180deg,#14483a,#0b2d22);color:#f0d890;box-shadow:inset 0 0 0 1.5px rgba(217,178,95,.75),0 1px 2px rgba(0,0,0,.4)}
 #tabs .bk.all.on .bkt{background:#ffe9a8;color:#1d2a1e}
+#hz{display:block;width:100%;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+#hz[hidden]{display:none}
+body.hz #q,body.hz .shelfwrap,body.hz #shelfcap,body.hz .sub{display:none}
+.wlrow{padding:2px 14px 0}
+#wl.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 </style></head><body>
 <div id="ann"></div><div id="ban"></div><div class="top"><h1>الجمع المسند بين الصحيحين</h1><div class="tools"><button id="bt" class="tb" title="الوضع الليلي">◐</button><button id="fm" class="tb" title="تصغير الخط">أ−</button><button id="fp" class="tb" title="تكبير الخط">أ+</button></div></div>
+<div class="wlrow"><button id="wl" class="tab" title="لا تنطفئ الشاشة أثناء القراءة">☀ إبقاء الشاشة مضاءة</button></div>
 <div class="sub">قائمة الأحاديث — اضغط على العنوان لتظهر شجرة إسناده</div>
-<div class="bar" id="bar"><div class="tabs" id="nav"><button class="tab on" data-p="h">الأحاديث</button><button class="tab" data-p="r">الرواة</button><button class="tab" data-p="s">السلاسل</button><button class="tab" data-p="c">الصحابة عن الصحابة</button><button class="tab" data-p="f">★ المفضلة</button><button class="tab" data-p="a">عن التطبيق</button></div><input id="q" placeholder="ابحث باسم راوٍ أو حديث…"><div class="tabs" id="tabs"></div></div>
+<div class="bar" id="bar"><div class="tabs" id="nav"><button class="tab on" data-p="h">الأحاديث</button><button class="tab" data-p="r">الرواة</button><button class="tab" data-p="s">السلاسل</button><button class="tab" data-p="c">الصحابة عن الصحابة</button><button class="tab" data-p="f">★ المفضلة</button><button class="tab" data-p="k">ملف الحفظ</button><button class="tab" data-p="a">عن التطبيق</button></div><input id="q" placeholder="ابحث باسم راوٍ أو حديث…"><div class="tabs" id="tabs"></div></div>
 <div class="hint" id="info"></div><div id="main"></div>
 <div id="toast"></div>
 <script src="rawi.js"></script>
@@ -96,6 +102,21 @@ mark{background:#f0be5a;color:#1f2a24;border-radius:4px;padding:0 2px}.sn{font-s
 <script>
 // [مسند, حديث, نوع, السلسلة من أول راوٍ بعد الشيخين إلى الصحابي]
 const D=[
+["أبي بن كعب", "ما جاء فيمن جامع ولم ينزل", "متفق عليه", "يحيى القطان|هشام بن عروة|عروة بن الزبير|أبو أيوب الأنصاري|أبي بن كعب"],
+["أبي بن كعب", "قصة موسى والخضر", "متفق عليه", "هشام بن يوسف|ابن جريج|يعلى بن مسلم|سعيد بن جبير|ابن عباس|أبي بن كعب"],
+["أبي بن كعب", "قصة موسى والخضر", "متفق عليه", "هشام بن يوسف|ابن جريج|عمرو بن دينار|سعيد بن جبير|ابن عباس|أبي بن كعب"],
+["أبي بن كعب", "قصة موسى والخضر", "متفق عليه", "عمرو الناقد|سفيان بن عيينة|عمرو بن دينار|سعيد بن جبير|ابن عباس|أبي بن كعب"],
+["أبي بن كعب", "ثبوت المعوذتين", "أفراد البخاري", "قتيبة|سفيان بن عيينة|عاصم بن أبي النجود|زر بن حبيش|أبي بن كعب"],
+["أبي بن كعب", "ثبوت المعوذتين", "أفراد البخاري", "علي بن المديني|سفيان بن عيينة|عبدة بن أبي لبابة|زر بن حبيش|أبي بن كعب"],
+["أبي بن كعب", "ثبوت المعوذتين", "أفراد البخاري", "قتيبة|سفيان بن عيينة|عبدة بن أبي لبابة|زر بن حبيش|أبي بن كعب"],
+["أبي بن كعب", "ليلة القدر", "أفراد مسلم", "ابن أبي عمر|سفيان بن عيينة|عاصم بن أبي النجود|زر بن حبيش|أبي بن كعب"],
+["أبي بن كعب", "ليلة القدر", "أفراد مسلم", "محمد بن حاتم|سفيان بن عيينة|عبدة بن أبي لبابة|زر بن حبيش|أبي بن كعب"],
+["أبي بن كعب", "ليلة القدر", "أفراد مسلم", "ابن أبي عمر|سفيان بن عيينة|عبدة بن أبي لبابة|زر بن حبيش|أبي بن كعب"],
+["أبي بن كعب", "أنزل القرآن على سبعة أحرف", "أفراد مسلم", "أبو بكر بن أبي شيبة|محمد بن بشر|إسماعيل بن أبي خالد|عبد الله بن عيسى|عبد الرحمن بن أبي ليلى|أبي بن كعب"],
+["أبي بن كعب", "أنزل القرآن على سبعة أحرف", "أفراد مسلم", "شعبة|الحكم بن عتيبة|مجاهد|عبد الرحمن بن أبي ليلى|أبي بن كعب"],
+["أبي بن كعب", "تفسير: ولنذيقنهم من العذاب الأدنى", "أفراد مسلم", "بندار|غندر|شعبة|قتادة|عزرة|الحسن العرني|يحيى بن الجزار|عبد الرحمن بن أبي ليلى|أبي بن كعب"],
+["أبي بن كعب", "تفسير: ولنذيقنهم من العذاب الأدنى", "أفراد مسلم", "أبو بكر بن أبي شيبة|غندر|شعبة|قتادة|عزرة|الحسن العرني|يحيى بن الجزار|عبد الرحمن بن أبي ليلى|أبي بن كعب"],
+["البراء بن عازب", "الدعاء عند النوم", "متفق عليه", "العلاء بن المسيب|المسيب بن رافع|البراء بن عازب"],
 ["أبي بن كعب","اللقطة","متفق عليه","بندار|غندر|شعبة|سلمة بن كهيل|سويد بن غفلة|أبي بن كعب"],
 ["أبي بن كعب", "اللقطة", "متفق عليه", "سلمة بن كهيل|سويد بن غفلة|أبي بن كعب", "سفيان الثوري|الأعمش|زيد بن أبي أنيسة|حماد بن سلمة"],
 ["أبي بن كعب","قصة موسى والخضر","متفق عليه","سفيان بن عيينة|عمرو بن دينار|سعيد بن جبير|ابن عباس|أبي بن كعب"],
@@ -127,7 +148,7 @@ const D=[
 ["أسامة بن زيد","صلاة العشاءين بعد الإفاضة","متفق عليه","موسى بن عقبة|كريب|أسامة بن زيد"],
 ["أسامة بن زيد","ربا النسيئة","متفق عليه","علي بن عبد الله|الضحاك بن مخلد|ابن جريج|عمرو بن دينار|أبو صالح الزيات|أبو سعيد الخدري|أسامة بن زيد"],
 ["أسامة بن زيد","ربا النسيئة","متفق عليه","سفيان بن عيينة|عبيد الله بن أبي يزيد|ابن عباس|أسامة بن زيد"],
-["أسامة بن زيد","ربا النسيئة","متفق عليه","سفيان بن عيينة|عطاء بن أبي رباح|ابن عباس|أسامة بن زيد"],
+["أسامة بن زيد","ربا النسيئة","متفق عليه","الأوزاعي|عطاء بن أبي رباح|ابن عباس|أسامة بن زيد"],
 ["أسامة بن زيد", "ربا النسيئة", "متفق عليه", "سفيان بن عيينة|عمرو بن دينار|أبو صالح الزيات|أبو سعيد الخدري|أسامة بن زيد"],
 ["أسامة بن زيد", "ربا النسيئة", "متفق عليه", "طاوس|ابن عباس|أسامة بن زيد"],
 ["أسيد بن حضير","الصبر عند الأثرة","متفق عليه","بندار|غندر|شعبة|قتادة|أنس بن مالك|أسيد بن حضير"],
@@ -417,7 +438,7 @@ function narrator(){
  ${st.size?`<div class="g"><div class="gh">رووا عنه</div>${[...st].map(chip).join("")}</div>`:""}
  <div class="gh" style="margin-top:10px">أحاديثه</div>`+hs.map(([h,i])=>card(h,i,null)).join("");scrollTo(0,0)}
 function about(){const nm=H.filter(matnOf).length;$("info").textContent="";
- $("main").innerHTML=`<div class="g"><div class="gh">عن التطبيق</div><p>تطبيق لاستعراض أسانيد أحاديث «الجمع المسند بين الصحيحين بالأسانيد» وشجراتها وسلاسلها ومداراتها.</p><p class="ct">المدار مستنتج من الأسانيد الموجودة في التطبيق، وليس نقلًا من عبارة الكتاب.</p><div class="ct">${H.length} حديثًا · ${nm} منها بمتونها</div></div>
+ $("main").innerHTML=`<div class="g"><div class="gh">عن التطبيق</div><p>تطبيق لاستعراض أسانيد أحاديث «الجمع المسند بين الصحيحين بالأسانيد» وشجراتها وسلاسلها ومداراتها.</p><p class="ct">المدار مستنتج من الأسانيد الموجودة في التطبيق، وليس نقلًا من عبارة الكتاب.</p><div class="ct">${H.length} حديثًا · ${nm} منها بمتونها</div><p class="ct">«ملف الحفظ»: نص الكتاب كاملًا (السند والمتن والتخريج) للقراءة والحفظ، مع الفواصل والملاحظات.</p></div>
  <div class="g"><div class="gh">التثبيت</div>${dp?'<button class="tab" id="ib2">ثبّت التطبيق</button>':""}<p class="ct">آيفون: اضغط «مشاركة» في Safari ثم «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة Chrome اختر «تثبيت التطبيق».</p></div>`}
 let page="h",SL=[],sub="core",narr=null,rsel=null,ft="الكل",fm="",dp=null,HS=false;
 const AR=' <span class="ct">←</span> ';
@@ -495,14 +516,17 @@ function comp(){
  SL=[...mp.values()].filter(e=>!q||e.k.includes(q)||[...e.hs.keys()].some(i=>H[i].t.includes(q))).sort((a,b)=>b.hs.size-a.hs.size);
  $("info").textContent=SL.length+" رواية صحابي عن صحابي — اضغط على عنوان الحديث لترى سلسلته كاملة";
  $("main").innerHTML=SL.map((e,g)=>`<div class="g"><div class="gh">${e.seg.join(AR)} <span class="b">${e.hs.size==1?"حديث":e.hs.size==2?"حديثان":e.hs.size+" أحاديث"}</span></div><div class="ct">الراوي: ${e.seg[0]} — المروي عنه: ${e.seg[1]}</div>${[...e.hs.keys()].map(i=>`<div class="h ti" data-g="${g}" data-i="${i}">${H[i].t}<span class="ct"> · ${H[i].m}</span> <span class="b">${({"متفق عليه":"متفق عليه","البخاري":"أخرجه البخاري","مسلم":"أخرجه مسلم"})[kindOf(H[i])]}</span></div><div class="full" style="display:none"></div>`).join("")}</div>`).join("")||'<div class="hint">لا نتائج</div>'}
-function refresh(){({h:list,r:rawi,s:chains,c:comp,f:favs,a:about})[page]()}
-function show(){const d=sel!==null||narr!==null||rsel!==null;$("bar").style.display=d?"none":"";rsel!==null?rawiD():sel!==null?detail():narr!==null?narrator():refresh()}
-const snap=()=>({page,sel,narr,rsel,mode,cur,q,sub,ft,fm});
-function sv(){try{history.replaceState(snap(),"")}catch(e){}}
-function go(fn){sv();fn();try{history.pushState(snap(),"");HS=true}catch(e){}show()}
+function fitHz(){const z=document.getElementById("hz");if(z&&!z.hidden){z.style.height=Math.max(320,innerHeight-z.getBoundingClientRect().top-6)+"px"}}
+function hifz(){$("info").textContent="";$("main").innerHTML="";let z=document.getElementById("hz");if(!z){z=document.createElement("iframe");z.id="hz";z.title="ملف الحفظ";z.src="hifz.html";$("main").parentNode.insertBefore(z,$("main").nextSibling)}z.hidden=false;fitHz()}
+addEventListener("resize",fitHz);
+function refresh(){savePg();const z=document.getElementById("hz");if(z)z.hidden=page!=="k";document.body.classList.toggle("hz",page==="k");({h:list,r:rawi,s:chains,c:comp,f:favs,a:about,k:hifz})[page]()}
+function show(){const d=sel!==null||narr!==null||rsel!==null;if(sel!==null)ANC=sel;const z=document.getElementById("hz");if(d&&z){z.hidden=true;document.body.classList.remove("hz")}$("bar").style.display=d?"none":"";rsel!==null?rawiD():sel!==null?detail():narr!==null?narrator():refresh()}
+const snap=()=>({page,sel,narr,rsel,mode,cur,q,sub,ft,fm,y:Math.round(scrollY||0)});
+function sv(){try{history.replaceState(snap(),"")}catch(e){}savePg()}
+function go(fn){sv();fn();try{history.pushState(Object.assign(snap(),{y:0}),"");HS=true}catch(e){}show();savePg()}
 function back(){if(HS){history.back()}else{sel=null;narr=null;rsel=null;syncUI();show()}}
 function syncUI(){try{window.__cap&&__cap()}catch(e){}$("nav").querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.p===page));$("tabs").querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.m===cur));$("q").value=q}
-addEventListener("popstate",e=>{const s=e.state;if(s){({page,sel,narr,rsel,mode,cur,q,sub,ft,fm}=s);if(rsel===undefined)rsel=null}else{sel=null;narr=null;rsel=null}syncUI();show()});
+addEventListener("popstate",e=>{const s=e.state;if(s){({page,sel,narr,rsel,mode,cur,q,sub,ft,fm}=s);if(rsel===undefined)rsel=null}else{sel=null;narr=null;rsel=null}syncUI();show();if(s&&s.y)setTimeout(()=>scrollTo(0,s.y),60)});
 const MC={};H.forEach(h=>MC[h.m]=(MC[h.m]||0)+1);
 const BKC=["#9c2f3f","#c28a2c","#2b5b8a","#b4562f","#6b3f7a","#1f8a86","#7d8a2e","#8a5a34","#c2566f","#4b5f7c"];
 (function(){const t=$("tabs");t.classList.add("shelf");const w=document.createElement("div");w.className="shelfwrap";const bar=$("bar");bar.parentNode.insertBefore(w,bar.nextSibling);w.appendChild(t);const cp=document.createElement("div");cp.id="shelfcap";w.parentNode.insertBefore(cp,w.nextSibling);window.__cap=function(){cp.innerHTML=cur==="الكل"?`الجامع <small>· كل المسانيد · ${H.length} حديثًا</small>`:`مسند ${cur} <small>· ${MC[cur]} حديثًا</small>`};
@@ -510,7 +534,13 @@ const BKC=["#9c2f3f","#c28a2c","#2b5b8a","#b4562f","#6b3f7a","#1f8a86","#7d8a2e"
  t.innerHTML=M.map((m,i)=>{const n=m==="الكل"?H.length:MC[m];const nm=m==="الكل"?"الجامع":m;const h=Math.round(Math.max(150,84+nm.length*9.2+Math.min(n,mx)/mx*12));const wd=52;
   return `<button class="tab bk${m==="الكل"?" all":""}${m===cur?" on":""}" data-m="${m}" style="--bk:${BKC[(i-1+BKC.length)%BKC.length]};--h:${h}px;--w:${wd}px" title="${m}"><span class="bkt">${m==="الكل"?"الجامع":m}</span><span class="bkn">${n}</span></button>`}).join("");try{__cap()}catch(e){}})();
 $("tabs").onclick=e=>{const m=e.target.dataset.m;if(!m)return;cur=m;syncUI();refresh()};
-$("q").oninput=e=>{q=e.target.value.trim();refresh()};
+let ANC=null;
+function topCard(){for(const e of document.querySelectorAll("#main [data-i]")){if(e.getBoundingClientRect().bottom>90)return +e.dataset.i}return null}
+$("q").oninput=e=>{const was=q;q=e.target.value.trim();if(!was&&q)ANC=null;
+ if(was&&!q&&page==="h"&&sel===null&&narr===null&&rsel===null){const a=ANC!==null?ANC:topCard();ANC=null;
+  if(a!==null&&H[a]){cur=H[a].m;if(ft!=="الكل"&&kindOf(H[a])!==ft)ft="الكل";fm="";syncUI();refresh();
+   setTimeout(()=>{const el=document.querySelector('#main .t[data-i="'+a+'"]');if(el)el.scrollIntoView({block:"center"})},40);return}}
+ refresh()};
 $("nav").onclick=e=>{const p=e.target.dataset.p;if(!p)return;page=p;syncUI();refresh();sv()};
 $("main").onchange=e=>{if(e.target.id==="fsel"){fm=e.target.value;list()}};
 $("main").onclick=e=>{const T=e.target,c=s=>T.closest(s);
@@ -545,7 +575,27 @@ if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&!lsget("ih")
 fetch("announcements.json",{cache:"no-store"}).then(r=>r.json()).then(a=>{if(!a||!a.show||lsget("ann")===a.id)return;
 $("ann").innerHTML='<div class="ban"><div><b>'+(a.title||"")+'</b> '+(a.text||"")+'</div><button id="ax">إغلاق</button></div>';
 $("ax").onclick=()=>{lsset("ann",a.id);$("ann").innerHTML=""}}).catch(()=>{});
-sv();show();
+// ===== حفظ التقدّم: يرجع بك إلى آخر صفحة وموضع قراءة =====
+let PGY=0;
+function savePg(){try{lsset("pg",JSON.stringify({s:snap(),y:Math.round(scrollY||0)}))}catch(e){}}
+let _pgT=0;addEventListener("scroll",()=>{clearTimeout(_pgT);_pgT=setTimeout(savePg,350)},{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePg()});addEventListener("pagehide",savePg);
+try{const o=JSON.parse(lsget("pg")||"null");if(o&&o.s&&["h","r","s","c","f","a","k"].includes(o.s.page)){const s=o.s;
+ page=s.page;cur=(s.cur==="الكل"||H.some(h=>h.m===s.cur))?s.cur:"الكل";ft=s.ft||"الكل";fm=s.fm||"";sub=s.sub||"core";if(s.mode)mode=s.mode;
+ sel=(s.sel!=null&&H[s.sel])?s.sel:null;narr=(typeof s.narr==="string"&&s.narr)?s.narr:null;rsel=(s.rsel!=null&&typeof RAWI!=="undefined"&&RAWI[s.rsel])?s.rsel:null;PGY=+o.y||0;
+ if(sel!==null||narr!==null||rsel!==null){try{history.replaceState({page,sel:null,narr:null,rsel:null,mode,cur,q:"",sub,ft,fm,y:0},"");history.pushState(snap(),"");HS=true}catch(e){}}
+ syncUI()}}catch(e){}
+// ===== إبقاء الشاشة مضاءة =====
+let WL=null;const wlOk="wakeLock" in navigator;let AW=lsget("awake")==="1";const wlb=$("wl");
+async function wlOn(){if(!wlOk||WL)return;try{WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}catch(e){WL=null}}
+function wlOff(){try{WL&&WL.release()}catch(e){}WL=null}
+const paintWl=()=>wlb.classList.toggle("on",AW);
+if(!wlOk)wlb.hidden=true;
+wlb.onclick=()=>{AW=!AW;lsset("awake",AW?"1":"0");paintWl();AW?wlOn():wlOff();toast(AW?"ستبقى الشاشة مضاءة أثناء القراءة":"عاد الإطفاء التلقائي للشاشة")};
+paintWl();if(AW)wlOn();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&AW)wlOn()});
+addEventListener("click",()=>{if(AW&&!WL)wlOn()},true);
+sv();show();if(PGY)setTimeout(()=>scrollTo(0,PGY),90);
 const CORE_FILES=["index.html","manifest.json","qr.html","qr-lib.js","rawi.js","tafasil.js"];
 async function readAll(get){let s="";for(const f of CORE_FILES){const r=await get(f);if(!r||!r.ok&&r.ok!==undefined)return null;s+=await r.text()+"\u0000"}return s}
 let upBusy=0;

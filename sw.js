@@ -1,7 +1,7 @@
 // لا حاجة لتغيير أي رقم نسخة: الصفحة تقارن محتوى الملفات المخزّنة بما على الخادم
 // وتعرض «يتوفر إصدار جديد — تحديث الآن» تلقائياً عند اختلافها.
-const CACHE = "asanid-cache-v45";
-const CORE = ["./", "index.html", "manifest.json", "qr.html", "qr-lib.js", "rawi.js", "tafasil.js",
+const CACHE = "asanid-cache-v48";
+const CORE = ["./", "index.html", "hifz.html", "manifest.json", "qr.html", "qr-lib.js", "rawi.js", "tafasil.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png", "icons/favicon.png"];
 
@@ -29,6 +29,14 @@ self.addEventListener("fetch", e => {
   if (u.origin !== location.origin) return;
   // طلبات التحقق من التحديث والإعلانات تذهب للشبكة مباشرة
   if (r.cache === "no-store" || r.cache === "reload") return;
+  // «ملف الحفظ» (hifz.html): من الشبكة أولًا ثم النسخة المحفوظة، حتى يصله تحديثه فور رفعه
+  if (/\/hifz\.html$/.test(u.pathname)) {
+    e.respondWith(
+      fetch(r).then(x => { if (x.ok) { const y = x.clone(); caches.open(CACHE).then(c => c.put("hifz.html", y)); } return x; })
+        .catch(() => caches.match("hifz.html", { ignoreSearch: true }).then(h => h || Response.error()))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(r, { ignoreSearch: true }).then(hit => hit ||
       fetch(r).then(x => {
