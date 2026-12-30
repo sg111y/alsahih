@@ -89,10 +89,10 @@ mark{background:#f0be5a;color:#1f2a24;border-radius:4px;padding:0 2px}.sn{font-s
 #hz[hidden]{display:none}
 body.hz #q,body.hz .shelfwrap,body.hz #shelfcap,body.hz .sub{display:none}
 .wlrow{padding:2px 14px 0}
-#wl.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#wl.on,#rs.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 </style></head><body>
 <div id="ann"></div><div id="ban"></div><div class="top"><h1>الجمع المسند بين الصحيحين</h1><div class="tools"><button id="bt" class="tb" title="الوضع الليلي">◐</button><button id="fm" class="tb" title="تصغير الخط">أ−</button><button id="fp" class="tb" title="تكبير الخط">أ+</button></div></div>
-<div class="wlrow"><button id="wl" class="tab" title="لا تنطفئ الشاشة أثناء القراءة">☀ إبقاء الشاشة مضاءة</button></div>
+<div class="wlrow"><button id="wl" class="tab" title="لا تنطفئ الشاشة أثناء القراءة">☀ إبقاء الشاشة مضاءة</button> <button id="rs" class="tab" title="عند فتح التطبيق يبدأ من آخر حديث عرضتَه">↩ البدء من آخر حديث</button></div>
 <div class="sub">قائمة الأحاديث — اضغط على العنوان لتظهر شجرة إسناده</div>
 <div class="bar" id="bar"><div class="tabs" id="nav"><button class="tab on" data-p="h">الأحاديث</button><button class="tab" data-p="r">الرواة</button><button class="tab" data-p="s">السلاسل</button><button class="tab" data-p="c">الصحابة عن الصحابة</button><button class="tab" data-p="f">★ المفضلة</button><button class="tab" data-p="k">ملف الحفظ</button><button class="tab" data-p="a">عن التطبيق</button></div><input id="q" placeholder="ابحث باسم راوٍ أو حديث…"><div class="tabs" id="tabs"></div></div>
 <div class="hint" id="info"></div><div id="main"></div>
@@ -524,7 +524,7 @@ function fitHz(){const z=document.getElementById("hz");if(z&&!z.hidden){z.style.
 function hifz(){$("info").textContent="";$("main").innerHTML="";let z=document.getElementById("hz");if(!z){z=document.createElement("iframe");z.id="hz";z.title="ملف الحفظ";z.src="hifz.html";$("main").parentNode.insertBefore(z,$("main").nextSibling)}z.hidden=false;fitHz()}
 addEventListener("resize",fitHz);
 function refresh(){savePg();const z=document.getElementById("hz");if(z)z.hidden=page!=="k";document.body.classList.toggle("hz",page==="k");({h:list,r:rawi,s:chains,c:comp,f:favs,a:about,k:hifz})[page]()}
-function show(){const d=sel!==null||narr!==null||rsel!==null;if(sel!==null)ANC=sel;const z=document.getElementById("hz");if(d&&z){z.hidden=true;document.body.classList.remove("hz")}$("bar").style.display=d?"none":"";rsel!==null?rawiD():sel!==null?detail():narr!==null?narrator():refresh()}
+function show(){const d=sel!==null||narr!==null||rsel!==null;if(sel!==null){ANC=sel;LASTK=key(H[sel])}const z=document.getElementById("hz");if(d&&z){z.hidden=true;document.body.classList.remove("hz")}$("bar").style.display=d?"none":"";rsel!==null?rawiD():sel!==null?detail():narr!==null?narrator():refresh()}
 const snap=()=>({page,sel,narr,rsel,mode,cur,q,sub,ft,fm,y:Math.round(scrollY||0)});
 function sv(){try{history.replaceState(snap(),"")}catch(e){}savePg()}
 function go(fn){sv();fn();try{history.pushState(Object.assign(snap(),{y:0}),"");HS=true}catch(e){}show();savePg()}
@@ -538,7 +538,7 @@ const BKC=["#9c2f3f","#c28a2c","#2b5b8a","#b4562f","#6b3f7a","#1f8a86","#7d8a2e"
  t.innerHTML=M.map((m,i)=>{const n=m==="الكل"?H.length:MC[m];const nm=m==="الكل"?"الجامع":m;const h=Math.round(Math.max(150,84+nm.length*9.2+Math.min(n,mx)/mx*12));const wd=52;
   return `<button class="tab bk${m==="الكل"?" all":""}${m===cur?" on":""}" data-m="${m}" style="--bk:${BKC[(i-1+BKC.length)%BKC.length]};--h:${h}px;--w:${wd}px" title="${m}"><span class="bkt">${m==="الكل"?"الجامع":m}</span><span class="bkn">${n}</span></button>`}).join("");try{__cap()}catch(e){}})();
 $("tabs").onclick=e=>{const m=e.target.dataset.m;if(!m)return;cur=m;syncUI();refresh()};
-let ANC=null;
+let ANC=null,LASTK="";
 function topCard(){for(const e of document.querySelectorAll("#main [data-i]")){if(e.getBoundingClientRect().bottom>90)return +e.dataset.i}return null}
 $("q").oninput=e=>{const was=q;q=e.target.value.trim();if(!was&&q)ANC=null;
  if(was&&!q&&page==="h"&&sel===null&&narr===null&&rsel===null){const a=ANC!==null?ANC:topCard();ANC=null;
@@ -580,14 +580,17 @@ fetch("announcements.json",{cache:"no-store"}).then(r=>r.json()).then(a=>{if(!a|
 $("ann").innerHTML='<div class="ban"><div><b>'+(a.title||"")+'</b> '+(a.text||"")+'</div><button id="ax">إغلاق</button></div>';
 $("ax").onclick=()=>{lsset("ann",a.id);$("ann").innerHTML=""}}).catch(()=>{});
 // ===== حفظ التقدّم: يرجع بك إلى آخر صفحة وموضع قراءة =====
-let PGY=0;
-function savePg(){try{lsset("pg",JSON.stringify({s:snap(),y:Math.round(scrollY||0)}))}catch(e){}}
+let PGY=0,GOA=-1;
+function savePg(){try{if(page==="h"&&sel===null&&narr===null&&rsel===null){const a=topCard();if(a!==null&&H[a])LASTK=key(H[a])}lsset("pg",JSON.stringify({s:snap(),y:Math.round(scrollY||0),lk:LASTK}))}catch(e){}}
 let _pgT=0;addEventListener("scroll",()=>{clearTimeout(_pgT);_pgT=setTimeout(savePg,350)},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePg()});addEventListener("pagehide",savePg);
-try{const o=JSON.parse(lsget("pg")||"null");if(o&&o.s&&["h","r","s","c","f","a","k"].includes(o.s.page)){const s=o.s;
+let RS=lsget("resume")!=="0";
+try{const o=RS?JSON.parse(lsget("pg")||"null"):null;if(o&&o.s&&["h","r","s","c","f","a","k"].includes(o.s.page)){const s=o.s;
  page=s.page;cur=(s.cur==="الكل"||H.some(h=>h.m===s.cur))?s.cur:"الكل";ft=s.ft||"الكل";fm=s.fm||"";sub=s.sub||"core";if(s.mode)mode=s.mode;
  sel=(s.sel!=null&&H[s.sel])?s.sel:null;narr=(typeof s.narr==="string"&&s.narr)?s.narr:null;rsel=(s.rsel!=null&&typeof RAWI!=="undefined"&&RAWI[s.rsel])?s.rsel:null;PGY=+o.y||0;
  if(sel!==null||narr!==null||rsel!==null){try{history.replaceState({page,sel:null,narr:null,rsel:null,mode,cur,q:"",sub,ft,fm,y:0},"");history.pushState(snap(),"");HS=true}catch(e){}}
+ LASTK=o.lk||"";
+ if(page==="h"&&sel===null&&narr===null&&rsel===null&&LASTK){const a=H.findIndex(h=>key(h)===LASTK);if(a>=0){if(cur!=="الكل"&&H[a].m!==cur)cur=H[a].m;if(ft!=="الكل"&&kindOf(H[a])!==ft)ft="الكل";fm="";GOA=a;PGY=0}}
  syncUI()}}catch(e){}
 // ===== إبقاء الشاشة مضاءة =====
 let WL=null;const wlOk="wakeLock" in navigator;let AW=lsget("awake")==="1";const wlb=$("wl");
@@ -599,7 +602,10 @@ wlb.onclick=()=>{AW=!AW;lsset("awake",AW?"1":"0");paintWl();AW?wlOn():wlOff();to
 paintWl();if(AW)wlOn();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&AW)wlOn()});
 addEventListener("click",()=>{if(AW&&!WL)wlOn()},true);
+const rsb=$("rs"),paintRs=()=>rsb.classList.toggle("on",RS);
+rsb.onclick=()=>{RS=!RS;lsset("resume",RS?"1":"0");paintRs();toast(RS?"سيبدأ التطبيق من آخر حديث عرضتَه":"سيبدأ التطبيق من أول القائمة")};paintRs();
 sv();show();if(PGY)setTimeout(()=>scrollTo(0,PGY),90);
+if(GOA>=0)setTimeout(()=>{const el=document.querySelector('#main .t[data-i="'+GOA+'"]');if(el)el.scrollIntoView({block:"center"})},120);
 const CORE_FILES=["index.html","manifest.json","qr.html","qr-lib.js","rawi.js","tafasil.js"];
 async function readAll(get){let s="";for(const f of CORE_FILES){const r=await get(f);if(!r||!r.ok&&r.ok!==undefined)return null;s+=await r.text()+"\u0000"}return s}
 let upBusy=0;
