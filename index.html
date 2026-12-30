@@ -89,12 +89,13 @@ mark{background:#f0be5a;color:#1f2a24;border-radius:4px;padding:0 2px}.sn{font-s
 #hz[hidden]{display:none}
 body.hz #q,body.hz .shelfwrap,body.hz #shelfcap,body.hz .sub{display:none}
 .wlrow{padding:2px 14px 0}
-#wl.on,#rs.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+a.sup{display:inline-block;text-decoration:none;margin-top:4px;direction:ltr}
+#wl.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 </style></head><body>
 <div id="ann"></div><div id="ban"></div><div class="top"><h1>الجمع المسند بين الصحيحين</h1><div class="tools"><button id="bt" class="tb" title="الوضع الليلي">◐</button><button id="fm" class="tb" title="تصغير الخط">أ−</button><button id="fp" class="tb" title="تكبير الخط">أ+</button></div></div>
-<div class="wlrow"><button id="wl" class="tab" title="لا تنطفئ الشاشة أثناء القراءة">☀ إبقاء الشاشة مضاءة</button> <button id="rs" class="tab" title="عند فتح التطبيق يبدأ من آخر حديث عرضتَه">↩ البدء من آخر حديث</button></div>
+<div class="wlrow"><button id="wl" class="tab" title="لا تنطفئ الشاشة أثناء القراءة">☀ إبقاء الشاشة مضاءة</button> <button id="rs" class="tab" title="يفتح آخر حديث كنت تقرؤه">↩ تابع من حيث توقفت</button></div>
 <div class="sub">قائمة الأحاديث — اضغط على العنوان لتظهر شجرة إسناده</div>
-<div class="bar" id="bar"><div class="tabs" id="nav"><button class="tab on" data-p="h">الأحاديث</button><button class="tab" data-p="r">الرواة</button><button class="tab" data-p="s">السلاسل</button><button class="tab" data-p="c">الصحابة عن الصحابة</button><button class="tab" data-p="f">★ المفضلة</button><button class="tab" data-p="k">ملف الحفظ</button><button class="tab" data-p="a">عن التطبيق</button></div><input id="q" placeholder="ابحث باسم راوٍ أو حديث…"><div class="tabs" id="tabs"></div></div>
+<div class="bar" id="bar"><div class="tabs" id="nav"><button class="tab on" data-p="h">الأحاديث</button><button class="tab" data-p="r">الرواة</button><button class="tab" data-p="s">السلاسل</button><button class="tab" data-p="c">الصحابة عن الصحابة</button><button class="tab" data-p="f">★ المفضلة</button><button class="tab" data-p="k">ملف الحفظ</button><button class="tab" data-p="a">عن التطبيق والدعم</button></div><input id="q" placeholder="ابحث باسم راوٍ أو حديث…"><div class="tabs" id="tabs"></div></div>
 <div class="hint" id="info"></div><div id="main"></div>
 <div id="toast"></div>
 <script src="rawi.js"></script>
@@ -383,7 +384,7 @@ function tafsil(h){const t=TAF[key(h)]||{},u=a=>[...new Set(a)];
  if(t.v&&t.v.length)r+=`<div class="ct" style="margin-top:8px">ما ورد في الكتاب في تخريجه:</div>`+t.v.map(x=>`<div class="h">${x}</div>`).join("");
  return r+`</div>`}
 function detail(){
- const h=H[sel];
+ const h=H[sel];LASTK=key(h);lsset("lastH",LASTK);if(typeof paintRs==="function")paintRs();
  const ch=mode==="sahabi"?h.cs.map(c=>[...c].reverse()):h.cs;
  const rs=[...new Set(h.cs.map(c=>c.join(" عن ")))],mt=matnOf(h);
  let body;
@@ -398,7 +399,7 @@ function detail(){
  ${tafsil(h)}
  <div class="g"><div class="gh">التخريج</div><div>${takhrij(h)}</div><div class="ct">الطرق الواردة في الكتاب:</div>${rs.map(r=>`<div class="h">${r}</div>`).join("")}</div>
  <div class="tabs">${[["sahabi","من الصحابي"],["shaykh","من الشيخ"],["lines","سلاسل"]].map(([k,l])=>`<button class="tab${k===mode?" on":""}" data-md="${k}">${l}</button>`).join("")}</div><div class="hint">${note}</div>${body}
- <div class="pn"><button class="tab" data-pn="${sel-1}"${sel<=0?" disabled":""}>→ السابق</button><button class="tab" data-pn="${sel+1}"${sel>=H.length-1?" disabled":""}>التالي ←</button></div>`;
+ <div class="pn"><button class="tab" data-pn="${sel-1}"${sel<=0?" disabled":""}>→ السابق</button>${sel>=H.length-1?`<button class="tab" data-pn="0" title="العودة إلى أول حديث">↺ البدء من جديد</button>`:`<button class="tab" data-pn="${sel+1}">التالي ←</button>`}</div>`;
  $("main").querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{mode=b.dataset.md;sv();detail()});
  const tw=$("tw");if(tw){let d0=0,z0=1;const ds=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
   tw.addEventListener("touchstart",e=>{if(e.touches.length==2){d0=ds(e);z0=tz}},{passive:true});
@@ -442,7 +443,8 @@ function narrator(){
  ${st.size?`<div class="g"><div class="gh">رووا عنه</div>${[...st].map(chip).join("")}</div>`:""}
  <div class="gh" style="margin-top:10px">أحاديثه</div>`+hs.map(([h,i])=>card(h,i,null)).join("");scrollTo(0,0)}
 function about(){const nm=H.filter(matnOf).length;$("info").textContent="";
- $("main").innerHTML=`<div class="g"><div class="gh">عن التطبيق</div><p>تطبيق لاستعراض أسانيد أحاديث «الجمع المسند بين الصحيحين بالأسانيد» وشجراتها وسلاسلها ومداراتها.</p><p class="ct">المدار مستنتج من الأسانيد الموجودة في التطبيق، وليس نقلًا من عبارة الكتاب.</p><div class="ct">${H.length} حديثًا · ${nm} منها بمتونها</div><p class="ct">«ملف الحفظ»: نص الكتاب كاملًا (السند والمتن والتخريج) للقراءة والحفظ، مع الفواصل والملاحظات.</p></div>
+ $("main").innerHTML=`<div class="g"><div class="gh">عن التطبيق والدعم</div><p>تطبيق لاستعراض أسانيد أحاديث «الجمع المسند بين الصحيحين بالأسانيد» وشجراتها وسلاسلها ومداراتها.</p><p class="ct">المدار مستنتج من الأسانيد الموجودة في التطبيق، وليس نقلًا من عبارة الكتاب.</p><div class="ct">${H.length} حديثًا · ${nm} منها بمتونها</div><p class="ct">«ملف الحفظ»: نص الكتاب كاملًا (السند والمتن والتخريج) للقراءة والحفظ، مع الفواصل والملاحظات.</p></div>
+ <div class="g"><div class="gh">الدعم والتواصل</div><p class="ct">لأي ملاحظة أو خطأ أو اقتراح، راسلنا عبر بوت الدعم في تيليجرام:</p><a class="tab sup" href="https://t.me/XxTestSupportBot" target="_blank" rel="noopener">✈ راسل الدعم: <bdi>@XxTestSupportBot</bdi></a></div>
  <div class="g"><div class="gh">التثبيت</div>${dp?'<button class="tab" id="ib2">ثبّت التطبيق</button>':""}<p class="ct">آيفون: اضغط «مشاركة» في Safari ثم «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة Chrome اختر «تثبيت التطبيق».</p></div>`}
 let page="h",SL=[],sub="core",narr=null,rsel=null,ft="الكل",fm="",dp=null,HS=false;
 const AR=' <span class="ct">←</span> ';
@@ -556,7 +558,7 @@ $("main").onclick=e=>{const T=e.target,c=s=>T.closest(s);
  if(x=c("[data-n]"))return go(()=>{narr=x.dataset.n;sel=null;rsel=null});
  if(x=c("[data-cp]")){copy(shareText(H[+x.dataset.cp])).then(()=>toast("تم نسخ الحديث"));return}
  if(x=c("[data-sh]")){const t=shareText(H[+x.dataset.sh]);if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t).then(()=>toast("تم النسخ"));return}
- if(x=c("[data-pn]")){const i=+x.dataset.pn;if(i>=0&&i<H.length){sel=i;sv();detail()}return}
+ if(x=c("[data-pn]")){const i=+x.dataset.pn;if(i>=0&&i<H.length){sel=i;sv();detail();savePg()}return}
  if(x=c("[data-z]"))return zoomT(+x.dataset.z);
  if(x=c("[data-ft]")){ft=x.dataset.ft;return list()}
  if(x=c("[data-q]")){q=x.dataset.q;$("q").value=q;return refresh()}
@@ -584,7 +586,7 @@ let PGY=0,GOA=-1;
 function savePg(){try{if(page==="h"&&sel===null&&narr===null&&rsel===null){const a=topCard();if(a!==null&&H[a])LASTK=key(H[a])}lsset("pg",JSON.stringify({s:snap(),y:Math.round(scrollY||0),lk:LASTK}))}catch(e){}}
 let _pgT=0;addEventListener("scroll",()=>{clearTimeout(_pgT);_pgT=setTimeout(savePg,350)},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePg()});addEventListener("pagehide",savePg);
-let RS=lsget("resume")!=="0";
+const RS=true;
 try{const o=RS?JSON.parse(lsget("pg")||"null"):null;if(o&&o.s&&["h","r","s","c","f","a","k"].includes(o.s.page)){const s=o.s;
  page=s.page;cur=(s.cur==="الكل"||H.some(h=>h.m===s.cur))?s.cur:"الكل";ft=s.ft||"الكل";fm=s.fm||"";sub=s.sub||"core";if(s.mode)mode=s.mode;
  sel=(s.sel!=null&&H[s.sel])?s.sel:null;narr=(typeof s.narr==="string"&&s.narr)?s.narr:null;rsel=(s.rsel!=null&&typeof RAWI!=="undefined"&&RAWI[s.rsel])?s.rsel:null;PGY=+o.y||0;
@@ -602,8 +604,10 @@ wlb.onclick=()=>{AW=!AW;lsset("awake",AW?"1":"0");paintWl();AW?wlOn():wlOff();to
 paintWl();if(AW)wlOn();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&AW)wlOn()});
 addEventListener("click",()=>{if(AW&&!WL)wlOn()},true);
-const rsb=$("rs"),paintRs=()=>rsb.classList.toggle("on",RS);
-rsb.onclick=()=>{RS=!RS;lsset("resume",RS?"1":"0");paintRs();toast(RS?"سيبدأ التطبيق من آخر حديث عرضتَه":"سيبدأ التطبيق من أول القائمة")};paintRs();
+// «تابع من حيث توقفت»: يفتح آخر حديث عرضتَه (يُحفظ عند كل فتح لحديث، ومنه التنقل بالتالي والسابق)
+const rsb=$("rs"),lastIdx=()=>{const k=lsget("lastH")||LASTK;return k?H.findIndex(h=>key(h)===k):-1};
+const paintRs=()=>{const i=lastIdx();rsb.title=i>=0?"تابع من: "+H[i].t:"لم تفتح أي حديث بعد"};
+rsb.onclick=()=>{const i=lastIdx();if(i<0)return toast("لم تفتح أي حديث بعد");go(()=>{sel=i;narr=null;rsel=null})};paintRs();
 sv();show();if(PGY)setTimeout(()=>scrollTo(0,PGY),90);
 if(GOA>=0)setTimeout(()=>{const el=document.querySelector('#main .t[data-i="'+GOA+'"]');if(el)el.scrollIntoView({block:"center"})},120);
 const CORE_FILES=["index.html","manifest.json","qr.html","qr-lib.js","rawi.js","tafasil.js"];
